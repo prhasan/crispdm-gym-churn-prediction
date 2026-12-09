@@ -30,11 +30,16 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     accuracy_score,
-    precision_score,
-    recall_score,
+    average_precision_score,
+    confusion_matrix,
     f1_score,
+    mean_absolute_error,
+    mean_squared_error,
+    precision_recall_curve,
+    precision_score,
+    r2_score,
+    recall_score,
     roc_auc_score,
-    silhouette_score,
 )
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.linear_model import LogisticRegression
@@ -216,12 +221,27 @@ def perf_sentence(dt, lr, base):
 # Metrics
 # ---------------------------------------------------------------------------
 def clf_metrics(y_true, y_pred, y_proba):
+    """All classification metrics + probability-based error metrics.
+
+    MSE/RMSE/MAE/R^2 are regression metrics; here they are computed between the
+    predicted churn PROBABILITY and the 0/1 label (MSE == Brier score), which is
+    the only meaningful way to report them for a classifier.
+    """
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+    specificity = tn / (tn + fp) if (tn + fp) else 0.0
+    mse = float(mean_squared_error(y_true, y_proba))
     return {
         "accuracy": round(100 * accuracy_score(y_true, y_pred), 1),
         "precision": round(100 * precision_score(y_true, y_pred, pos_label=1, zero_division=0), 1),
         "recall": round(100 * recall_score(y_true, y_pred, pos_label=1, zero_division=0), 1),
+        "specificity": round(100 * specificity, 1),
         "f1": round(100 * f1_score(y_true, y_pred, pos_label=1, zero_division=0), 1),
         "auc": round(roc_auc_score(y_true, y_proba), 2),
+        "pr_auc": round(float(average_precision_score(y_true, y_proba)), 3),
+        "tp": int(tp), "fp": int(fp), "tn": int(tn), "fn": int(fn),
+        "mse": round(mse, 4), "rmse": round(mse ** 0.5, 4),
+        "mae": round(float(mean_absolute_error(y_true, y_proba)), 4),
+        "r2": round(float(r2_score(y_true, y_proba)), 3),
     }
 
 
@@ -558,6 +578,17 @@ def main():
     results["DT_METRICS"] = dt_m
     results["LR_METRICS"] = lr_m
     results["BASELINE_METRICS"] = base_m
+    results["LR_SPEC"] = lr_m["specificity"]
+    results["LR_REC"] = lr_m["recall"]
+    results["LR_MSE"] = lr_m["mse"]
+    results["DT_MSE"] = dt_m["mse"]
+    results["KNN_MSE"] = knn_m["mse"]
+    results["CONF_SENTENCE"] = (
+        f"از {lr_m['tp'] + lr_m['fn']} عضو رفته {lr_m['tp']} نفر درست شناسایی شد و "
+        f"{lr_m['fn']} نفر از دست رفت، و از {lr_m['tn'] + lr_m['fp']} عضو مانده "
+        f"{lr_m['tn']} نفر درست «مانده» تشخیص داده شد و {lr_m['fp']} نفر به‌اشتباه در معرض "
+        f"خطر علامت خوردند"
+    )
     print(f"[decision tree] {dt_m}")
     print(f"[logistic reg ] {lr_m}")
     print(f"[k-nn        ] {knn_m}")

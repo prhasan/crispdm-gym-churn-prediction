@@ -63,6 +63,9 @@
           <parameter key="f_measure" value="true"/>
           <parameter key="true_positive" value="true"/>
           <parameter key="false_positive" value="true"/>
+          <parameter key="specificity" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
         </operator>
         <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
         <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
@@ -102,6 +105,9 @@
           <parameter key="f_measure" value="true"/>
           <parameter key="true_positive" value="true"/>
           <parameter key="false_positive" value="true"/>
+          <parameter key="specificity" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
         </operator>
         <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
         <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
@@ -140,6 +146,9 @@
           <parameter key="f_measure" value="true"/>
           <parameter key="true_positive" value="true"/>
           <parameter key="false_positive" value="true"/>
+          <parameter key="specificity" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
         </operator>
         <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
         <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
@@ -174,6 +183,9 @@
           <parameter key="f_measure" value="true"/>
           <parameter key="true_positive" value="true"/>
           <parameter key="false_positive" value="true"/>
+          <parameter key="specificity" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
         </operator>
         <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
         <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
@@ -210,6 +222,9 @@
           <parameter key="f_measure" value="true"/>
           <parameter key="true_positive" value="true"/>
           <parameter key="false_positive" value="true"/>
+          <parameter key="specificity" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
         </operator>
         <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
         <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>

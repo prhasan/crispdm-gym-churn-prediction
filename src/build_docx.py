@@ -48,6 +48,8 @@ FIGURES = {
     14: "fig14_pruning_path.png",
     15: "fig15_tuning_curves.png",
     16: "fig16_confusion_matrices.png",
+    17: "fig17_precision_recall_curves.png",
+    18: "fig18_error_metrics.png",
 }
 
 # values not produced by analysis.py (dataset citation / tooling)

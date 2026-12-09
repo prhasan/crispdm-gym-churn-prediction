@@ -189,23 +189,48 @@ def build():
 
     # ---------------- ۱۰ ----------------
     bd.add_heading(doc, "۱۰. ارزیابی و معیارها")
-    add_table(doc, ["مدل", "Accuracy", "Precision", "Recall", "F1", "AUC"], [
-        ["Decision Tree", fa_num(R["DT_METRICS"]["accuracy"]), fa_num(R["DT_METRICS"]["precision"]),
-         fa_num(R["DT_METRICS"]["recall"]), fa_num(R["DT_METRICS"]["f1"]), fa_num(R["DT_METRICS"]["auc"])],
-        ["Logistic Regression", fa_num(R["LR_METRICS"]["accuracy"]), fa_num(R["LR_METRICS"]["precision"]),
-         fa_num(R["LR_METRICS"]["recall"]), fa_num(R["LR_METRICS"]["f1"]), fa_num(R["LR_METRICS"]["auc"])],
-        ["k-NN (k=5)", fa_num(R["KNN_METRICS"]["accuracy"]), fa_num(R["KNN_METRICS"]["precision"]),
-         fa_num(R["KNN_METRICS"]["recall"]), fa_num(R["KNN_METRICS"]["f1"]), fa_num(R["KNN_METRICS"]["auc"])],
-        ["Random Forest", fa_num(R["RF_METRICS"]["accuracy"]), fa_num(R["RF_METRICS"]["precision"]),
-         fa_num(R["RF_METRICS"]["recall"]), fa_num(R["RF_METRICS"]["f1"]), fa_num(R["RF_METRICS"]["auc"])],
-        ["Naive Bayes", fa_num(R["NB_METRICS"]["accuracy"]), fa_num(R["NB_METRICS"]["precision"]),
-         fa_num(R["NB_METRICS"]["recall"]), fa_num(R["NB_METRICS"]["f1"]), fa_num(R["NB_METRICS"]["auc"])],
-    ], widths=[4.5, 2.2, 2.2, 2, 1.8, 1.8])
+    add_table(doc, ["مدل", "Accuracy", "Precision", "Recall", "Specificity", "F1", "AUC"], [
+        [lbl, fa_num(R[k]["accuracy"]), fa_num(R[k]["precision"]), fa_num(R[k]["recall"]),
+         fa_num(R[k]["specificity"]), fa_num(R[k]["f1"]), fa_num(R[k]["auc"])]
+        for lbl, k in (("Decision Tree", "DT_METRICS"), ("Logistic Regression", "LR_METRICS"),
+                       ("k-NN (k=5)", "KNN_METRICS"), ("Random Forest", "RF_METRICS"),
+                       ("Naive Bayes", "NB_METRICS"))
+    ], widths=[4.2, 2.1, 2.1, 1.9, 2.3, 1.7, 1.7])
     bd.add_body(doc, "همهٔ اعداد روی ۳۰ درصد دادهٔ آزمون (۱۲۰۰ رکورد) محاسبه شده‌اند. ماتریس آشفتگی "
                      "مدل منتخب: از ۳۰۰ عضو رفته ۲۴۹ نفر درست شناسایی شدند و ۵۰ نفر به‌اشتباه "
                      "در معرض خطر علامت خوردند؛ این خطا برای کمپین نگه‌داشت عضو هزینهٔ کمی دارد.")
     add_fig(doc, "fig16_confusion_matrices.png", "شکل ۵ — ماتریس آشفتگی سه مدل روی دادهٔ آزمون")
     add_fig(doc, "fig11_roc_curves.png", "شکل ۶ — منحنی ROC سه مدل")
+
+    bd.add_body(doc, "جدول بعد، جزئیات ماتریس آشفتگی و حساسیت هر مدل را نشان می‌دهد: TP و TN پاسخ‌های "
+                     "درست، و FP و FN خطاهای مدل‌اند. «ویژگی» (Specificity) نسبت اعضای مانده‌ای است "
+                     "که درست «مانده» تشخیص داده شده‌اند؛ برای کمپین بازاریابی مهم است، چون "
+                     "هرچه پایین‌تر باشد یعنی اعضای سالم بیشتری پیام نگه‌داشت می‌گیرند.")
+    rows2 = []
+    for label, key in (("Decision Tree", "DT_METRICS"), ("Logistic Regression", "LR_METRICS"),
+                       ("k-NN (k=5)", "KNN_METRICS"), ("Random Forest", "RF_METRICS"),
+                       ("Naive Bayes", "NB_METRICS")):
+        m = R[key]
+        rows2.append([label, fa_num(m["specificity"]), fa_num(m["pr_auc"]),
+                      fa_num(m["tp"]), fa_num(m["fp"]), fa_num(m["tn"]), fa_num(m["fn"])])
+    add_table(doc, ["مدل", "Specificity", "PR-AUC", "TP", "FP", "TN", "FN"], rows2,
+              widths=[4.2, 2.6, 2.2, 1.8, 1.8, 1.8, 1.8])
+
+    bd.add_body(doc, "معیارهای MSE، RMSE، MAE و R² در اصل برای مسائل رگرسیونی‌اند و برای یک "
+                     "طبقه‌بند دودویی معنی مستقیم ندارند؛ برای اینکه هم خواستهٔ گزارش برآورده شود و "
+                     "هم عدد بی‌معنا نباشد، آن‌ها را بین «احتمال پیش‌بینی‌شدهٔ ترک» و «برچسب واقعی "
+                     "۰/۱» محاسبه کردم. در این حالت MSE همان امتیاز بریر (Brier score) است و "
+                     "هرچه کوچک‌تر باشد، احتمال‌های مدل به واقعیت نزدیک‌ترند.")
+    rows3 = []
+    for label, key in (("Decision Tree", "DT_METRICS"), ("Logistic Regression", "LR_METRICS"),
+                       ("k-NN (k=5)", "KNN_METRICS"), ("Random Forest", "RF_METRICS"),
+                       ("Naive Bayes", "NB_METRICS")):
+        m = R[key]
+        rows3.append([label, fa_num(m["mse"]), fa_num(m["rmse"]), fa_num(m["mae"]), fa_num(m["r2"])])
+    add_table(doc, ["مدل", "MSE (Brier)", "RMSE", "MAE", "R²"], rows3,
+              widths=[5, 3, 2.6, 2.6, 2.4])
+    add_fig(doc, "fig17_precision_recall_curves.png", "شکل ۶ب — منحنی دقت-بازیابی (PR) سه مدل")
+    add_fig(doc, "fig18_error_metrics.png", "شکل ۶پ — معیارهای خطای احتمالاتی و ضریب تعیین")
 
     # ---------------- ۱۱ ----------------
     bd.add_heading(doc, "۱۱. مقایسهٔ مدل‌ها و کنترل بیش‌برازش")

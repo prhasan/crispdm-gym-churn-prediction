@@ -82,7 +82,8 @@
         <parameter key="false_positive" value="true"/>
         <parameter key="true_negative" value="true"/>
         <parameter key="false_negative" value="true"/>
-      </operator>
+        <parameter key="specificity" value="true"/>
+        </operator>
       <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="17. Branch: logistic model" width="90" x="1805" y="420">
       </operator>
       <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="18. Branch: logistic predictions" width="90" x="1965" y="420">
@@ -129,7 +130,8 @@
         <parameter key="false_positive" value="true"/>
         <parameter key="true_negative" value="true"/>
         <parameter key="false_negative" value="true"/>
-      </operator>
+        <parameter key="specificity" value="true"/>
+        </operator>
       <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="29. Performance (k-NN)" width="90" x="1965" y="600">
         <parameter key="accuracy" value="true"/>
         <parameter key="AUC" value="true"/>
@@ -140,7 +142,8 @@
         <parameter key="false_positive" value="true"/>
         <parameter key="true_negative" value="true"/>
         <parameter key="false_negative" value="true"/>
-      </operator>
+        <parameter key="specificity" value="true"/>
+        </operator>
       <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="30. Branch: hold-out / cross-validation" width="90" x="845" y="700">
       </operator>
       <operator activated="true" class="x_validation" compatibility="9.10.000" expanded="true" height="150" name="31. 10-fold CV — Logistic Regression (best model)" width="90" x="1005" y="700">
@@ -173,7 +176,12 @@
             <parameter key="precision" value="true"/>
             <parameter key="recall" value="true"/>
             <parameter key="f_measure" value="true"/>
-          </operator>
+            <parameter key="specificity" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
+        </operator>
           <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
           <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
           <connect from_op="Apply Model (test fold)" from_port="labelled data" to_op="Performance (test fold)" to_port="labelled data"/>

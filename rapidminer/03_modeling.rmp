@@ -64,7 +64,12 @@
         <parameter key="precision" value="true"/>
         <parameter key="recall" value="true"/>
         <parameter key="f_measure" value="true"/>
-      </operator>
+        <parameter key="specificity" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
+        </operator>
       <operator activated="true" class="normalize" compatibility="9.10.000" expanded="true" height="103" name="Normalize (z-score)" width="90" x="1165" y="300">
         <parameter key="method" value="Z-transformation"/>
         <parameter key="attribute_filter_type" value="all"/>
@@ -97,14 +102,24 @@
         <parameter key="precision" value="true"/>
         <parameter key="recall" value="true"/>
         <parameter key="f_measure" value="true"/>
-      </operator>
+        <parameter key="specificity" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
+        </operator>
       <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="Performance (k-NN)" width="90" x="1805" y="600">
         <parameter key="accuracy" value="true"/>
         <parameter key="AUC" value="true"/>
         <parameter key="precision" value="true"/>
         <parameter key="recall" value="true"/>
         <parameter key="f_measure" value="true"/>
-      </operator>
+        <parameter key="specificity" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+          <parameter key="true_negative" value="true"/>
+          <parameter key="false_negative" value="true"/>
+        </operator>
       <connect from_op="Read CSV" from_port="output" to_op="Numerical to Binominal" to_port="example set input"/>
       <connect from_op="Numerical to Binominal" from_port="example set output" to_op="Set Role" to_port="example set input"/>
       <connect from_op="Set Role" from_port="example set output" to_op="Remove Duplicates" to_port="example set input"/>

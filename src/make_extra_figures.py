@@ -510,6 +510,90 @@ def fig16():
     save(fig, "fig16_confusion_matrices.png")
 
 
+
+# ---------------------------------------------------------------------------
+# fig17 — precision-recall curves
+# ---------------------------------------------------------------------------
+def fig17(df):
+    setup()
+    from sklearn.model_selection import train_test_split
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import precision_recall_curve, average_precision_score
+    from sklearn.neighbors import KNeighborsClassifier
+    from sklearn.preprocessing import StandardScaler
+
+    prep = df.drop(columns=[LABEL] + DROP).astype(float)
+    y = df[LABEL].astype(int)
+    Xtr, Xte, ytr, yte = train_test_split(prep, y, test_size=0.3,
+                                          random_state=SEED, stratify=y)
+    sc = StandardScaler().fit(Xtr)
+    Xtr_z, Xte_z = sc.transform(Xtr), sc.transform(Xte)
+
+    dt = DecisionTreeClassifier(max_depth=4, min_samples_leaf=2, random_state=SEED).fit(Xtr, ytr)
+    lr = LogisticRegression(max_iter=1000, random_state=SEED).fit(Xtr_z, ytr)
+    kn = KNeighborsClassifier(n_neighbors=5, weights="distance").fit(Xtr_z, ytr)
+
+    fig, ax = plt.subplots(figsize=(6, 5), dpi=200)
+    for name, mdl, X_ in (("Decision Tree", dt, Xte), ("Logistic Regression", lr, Xte_z),
+                          ("k-NN (k = 5)", kn, Xte_z)):
+        proba = mdl.predict_proba(X_)[:, 1]
+        prec, rec, _ = precision_recall_curve(yte, proba)
+        ap = average_precision_score(yte, proba)
+        ax.plot(rec, prec, linewidth=1.8, label=f"{name}  (AP = {ap:.3f})")
+    baseline = yte.mean()
+    ax.axhline(baseline, linestyle="--", color="#888888", linewidth=1,
+               label=f"churn rate = {baseline:.3f}")
+    ax.set_xlabel("recall")
+    ax.set_ylabel("precision")
+    ax.set_title("Precision-Recall curves — test set (30%)")
+    ax.legend(loc="lower left", fontsize=8, frameon=False)
+    ax.set_xlim(0, 1.02)
+    ax.set_ylim(0, 1.02)
+    ax.spines[["top", "right"]].set_visible(False)
+    save(fig, "fig17_precision_recall_curves.png")
+
+
+# ---------------------------------------------------------------------------
+# fig18 — probability-based error metrics (MSE / RMSE / MAE / R2)
+# ---------------------------------------------------------------------------
+def fig18():
+    setup()
+    import json, os
+    with open(os.path.join(BASE, "output", "results.json"), encoding="utf-8") as fh:
+        R = json.load(fh)
+    models = [("Decision Tree", R["DT_METRICS"]), ("Logistic Regression", R["LR_METRICS"]),
+              ("k-NN (k = 5)", R["KNN_METRICS"]), ("Random Forest", R["RF_METRICS"]),
+              ("Naive Bayes", R["NB_METRICS"])]
+    names = [m[0] for m in models]
+    x = np.arange(len(models))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4), dpi=200)
+    for i, (key, color) in enumerate((("mae", "#90a4ae"), ("rmse", "#1565c0"), ("mse", "#c62828"))):
+        vals = [m[1][key] for m in models]
+        ax1.bar(x + (i - 1) * 0.26, vals, width=0.26, color=color, label=key.upper())
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(names, rotation=12, fontsize=8)
+    ax1.set_ylabel("error (probability units)")
+    ax1.set_title("Probability-based error metrics", fontsize=10)
+    ax1.legend(frameon=False, fontsize=8)
+    ax1.spines[["top", "right"]].set_visible(False)
+
+    r2 = [m[1]["r2"] for m in models]
+    bars = ax2.bar(x, r2, width=0.55, color="#2e7d32")
+    for b, v in zip(bars, r2):
+        ax2.annotate(f"{v:.3f}", (b.get_x() + b.get_width() / 2, v),
+                     ha="center", va="bottom", fontsize=8)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(names, rotation=12, fontsize=8)
+    ax2.set_ylabel("R²")
+    ax2.set_ylim(0, 0.8)
+    ax2.set_title("Coefficient of determination (R²)", fontsize=10)
+    ax2.spines[["top", "right"]].set_visible(False)
+
+    fig.tight_layout()
+    save(fig, "fig18_error_metrics.png")
+
+
 # ---------------------------------------------------------------------------
 def main():
     df = pd.read_csv(DATA)
@@ -529,6 +613,8 @@ def main():
     fig14()
     fig15()
     fig16()
+    fig17(df)
+    fig18()
     print("all extra figures done")
 
 
