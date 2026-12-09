@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<process version="9.10.000">
+  <context>
+    <input/>
+    <output/>
+    <macros/>
+  </context>
+  <operator activated="true" class="process" compatibility="9.10.000" expanded="true" name="Process">
+    <parameter key="logverbosity" value="init"/>
+    <process expanded="true">
+      <operator activated="true" class="read_csv" compatibility="9.10.000" expanded="true" height="68" name="1. Read CSV" width="90" x="45" y="30">
+        <parameter key="csv_file" value="C:/gym/gym_churn_us.csv"/>
+        <parameter key="column_separators" value=","/>
+        <parameter key="first_row_as_names" value="true"/>
+        <parameter key="encoding" value="UTF-8"/>
+      </operator>
+      <operator activated="true" class="numerical_to_binominal" compatibility="9.10.000" expanded="true" height="82" name="2. Numerical to Binominal (Churn)" width="90" x="205" y="30">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="Churn"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="9.10.000" expanded="true" height="82" name="3. Set Role (Churn = label)" width="90" x="365" y="30">
+        <parameter key="attribute_name" value="Churn"/>
+        <parameter key="target_role" value="label"/>
+      </operator>
+      <operator activated="true" class="remove_duplicates" compatibility="9.10.000" expanded="true" height="94" name="4. Remove Duplicates" width="90" x="525" y="30">
+        <parameter key="attribute_filter_type" value="all"/>
+      </operator>
+      <operator activated="true" class="select_attributes" compatibility="9.10.000" expanded="true" height="76" name="5. Select Attributes (drop 3 redundant)" width="90" x="685" y="30">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="Phone|Contract_period|Avg_class_frequency_total"/>
+        <parameter key="invert_selection" value="true"/>
+        <parameter key="include_special_attributes" value="true"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="6. Branch: one CV per model" width="90" x="845" y="30">
+      </operator>
+      <operator activated="true" class="x_validation" compatibility="9.10.000" expanded="true" height="150" name="7. 10-fold CV — Decision Tree (pruned)" width="90" x="1005" y="-110">
+        <parameter key="number_of_validations" value="10"/>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <parameter key="create_complete_model" value="true"/>
+        <process expanded="true" height="110" width="300">
+        <operator activated="true" class="decision_tree" compatibility="9.10.000" expanded="true" height="76" name="Learner (training fold)" width="90" x="45" y="30">
+          <parameter key="criterion" value="gain_ratio"/>
+          <parameter key="maximal_depth" value="4"/>
+          <parameter key="minimal_leaf_size" value="2"/>
+          <parameter key="minimal_gain" value="0.1"/>
+          <parameter key="confidence" value="0.25"/>
+          <parameter key="no_pruning" value="false"/>
+        </operator>
+        <connect from_port="training" to_op="Learner (training fold)" to_port="training set"/>
+        <connect from_op="Learner (training fold)" from_port="model" to_port="model"/>
+        </process>
+        <process expanded="true" height="120" width="330">
+        <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="Apply Model (test fold)" width="90" x="45" y="30">
+          <parameter key="application_parameters" value="[]"/>
+        </operator>
+        <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="Performance (test fold)" width="90" x="205" y="30">
+          <parameter key="accuracy" value="true"/>
+          <parameter key="AUC" value="true"/>
+          <parameter key="precision" value="true"/>
+          <parameter key="recall" value="true"/>
+          <parameter key="f_measure" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+        </operator>
+        <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
+        <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
+        <connect from_op="Apply Model (test fold)" from_port="labelled data" to_op="Performance (test fold)" to_port="labelled data"/>
+        <connect from_op="Performance (test fold)" from_port="performance" to_port="performance"/>
+        </process>
+      </operator>
+      <operator activated="true" class="x_validation" compatibility="9.10.000" expanded="true" height="150" name="8. 10-fold CV — Logistic Regression" width="90" x="1005" y="60">
+        <parameter key="number_of_validations" value="10"/>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <parameter key="create_complete_model" value="true"/>
+        <process expanded="true" height="110" width="300">
+        <operator activated="true" class="normalize" compatibility="9.10.000" expanded="true" height="103" name="Normalize (fit on training fold only)" width="90" x="45" y="30">
+          <parameter key="method" value="Z-transformation"/>
+          <parameter key="attribute_filter_type" value="all"/>
+        </operator>
+        <operator activated="true" class="logistic_regression" compatibility="9.10.000" expanded="true" height="76" name="Learner (training fold)" width="90" x="205" y="30">
+          <parameter key="C" value="10.0"/>
+          <parameter key="max_iterations" value="100000"/>
+          <parameter key="scale" value="true"/>
+        </operator>
+        <connect from_port="training" to_op="Normalize (fit on training fold only)" to_port="example set input"/>
+        <connect from_op="Normalize (fit on training fold only)" from_port="example set output" to_op="Learner (training fold)" to_port="training set"/>
+        <connect from_op="Learner (training fold)" from_port="model" to_port="model"/>
+        </process>
+        <process expanded="true" height="120" width="330">
+        <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="Apply Model (test fold)" width="90" x="45" y="30">
+          <parameter key="application_parameters" value="[]"/>
+        </operator>
+        <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="Performance (test fold)" width="90" x="205" y="30">
+          <parameter key="accuracy" value="true"/>
+          <parameter key="AUC" value="true"/>
+          <parameter key="precision" value="true"/>
+          <parameter key="recall" value="true"/>
+          <parameter key="f_measure" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+        </operator>
+        <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
+        <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
+        <connect from_op="Apply Model (test fold)" from_port="labelled data" to_op="Performance (test fold)" to_port="labelled data"/>
+        <connect from_op="Performance (test fold)" from_port="performance" to_port="performance"/>
+        </process>
+      </operator>
+      <operator activated="true" class="x_validation" compatibility="9.10.000" expanded="true" height="150" name="9. 10-fold CV — k-NN (k = 11)" width="90" x="1005" y="250">
+        <parameter key="number_of_validations" value="10"/>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <parameter key="create_complete_model" value="true"/>
+        <process expanded="true" height="110" width="300">
+        <operator activated="true" class="normalize" compatibility="9.10.000" expanded="true" height="103" name="Normalize (fit on training fold only)" width="90" x="45" y="30">
+          <parameter key="method" value="Z-transformation"/>
+          <parameter key="attribute_filter_type" value="all"/>
+        </operator>
+        <operator activated="true" class="k_nn" compatibility="9.10.000" expanded="true" height="76" name="Learner (training fold)" width="90" x="205" y="30">
+          <parameter key="k" value="11"/>
+          <parameter key="weighted_vote" value="true"/>
+        </operator>
+        <connect from_port="training" to_op="Normalize (fit on training fold only)" to_port="example set input"/>
+        <connect from_op="Normalize (fit on training fold only)" from_port="example set output" to_op="Learner (training fold)" to_port="training set"/>
+        <connect from_op="Learner (training fold)" from_port="model" to_port="model"/>
+        </process>
+        <process expanded="true" height="120" width="330">
+        <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="Apply Model (test fold)" width="90" x="45" y="30">
+          <parameter key="application_parameters" value="[]"/>
+        </operator>
+        <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="Performance (test fold)" width="90" x="205" y="30">
+          <parameter key="accuracy" value="true"/>
+          <parameter key="AUC" value="true"/>
+          <parameter key="precision" value="true"/>
+          <parameter key="recall" value="true"/>
+          <parameter key="f_measure" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+        </operator>
+        <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
+        <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
+        <connect from_op="Apply Model (test fold)" from_port="labelled data" to_op="Performance (test fold)" to_port="labelled data"/>
+        <connect from_op="Performance (test fold)" from_port="performance" to_port="performance"/>
+        </process>
+      </operator>
+      <operator activated="true" class="x_validation" compatibility="9.10.000" expanded="true" height="150" name="10. 10-fold CV — Random Forest" width="90" x="1005" y="440">
+        <parameter key="number_of_validations" value="10"/>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <parameter key="create_complete_model" value="true"/>
+        <process expanded="true" height="110" width="300">
+        <operator activated="true" class="random_forest" compatibility="9.10.000" expanded="true" height="76" name="Learner (training fold)" width="90" x="45" y="30">
+          <parameter key="number_of_trees" value="300"/>
+          <parameter key="minimal_leaf_size" value="2"/>
+          <parameter key="maximal_depth" value="8"/>
+        </operator>
+        <connect from_port="training" to_op="Learner (training fold)" to_port="training set"/>
+        <connect from_op="Learner (training fold)" from_port="model" to_port="model"/>
+        </process>
+        <process expanded="true" height="120" width="330">
+        <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="Apply Model (test fold)" width="90" x="45" y="30">
+          <parameter key="application_parameters" value="[]"/>
+        </operator>
+        <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="Performance (test fold)" width="90" x="205" y="30">
+          <parameter key="accuracy" value="true"/>
+          <parameter key="AUC" value="true"/>
+          <parameter key="precision" value="true"/>
+          <parameter key="recall" value="true"/>
+          <parameter key="f_measure" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+        </operator>
+        <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
+        <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
+        <connect from_op="Apply Model (test fold)" from_port="labelled data" to_op="Performance (test fold)" to_port="labelled data"/>
+        <connect from_op="Performance (test fold)" from_port="performance" to_port="performance"/>
+        </process>
+      </operator>
+      <operator activated="true" class="x_validation" compatibility="9.10.000" expanded="true" height="150" name="11. 10-fold CV — Naive Bayes" width="90" x="1005" y="630">
+        <parameter key="number_of_validations" value="10"/>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <parameter key="create_complete_model" value="true"/>
+        <process expanded="true" height="110" width="300">
+        <operator activated="true" class="normalize" compatibility="9.10.000" expanded="true" height="103" name="Normalize (fit on training fold only)" width="90" x="45" y="30">
+          <parameter key="method" value="Z-transformation"/>
+          <parameter key="attribute_filter_type" value="all"/>
+        </operator>
+        <operator activated="true" class="naive_bayes" compatibility="9.10.000" expanded="true" height="76" name="Learner (training fold)" width="90" x="205" y="30">
+        </operator>
+        <connect from_port="training" to_op="Normalize (fit on training fold only)" to_port="example set input"/>
+        <connect from_op="Normalize (fit on training fold only)" from_port="example set output" to_op="Learner (training fold)" to_port="training set"/>
+        <connect from_op="Learner (training fold)" from_port="model" to_port="model"/>
+        </process>
+        <process expanded="true" height="120" width="330">
+        <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="Apply Model (test fold)" width="90" x="45" y="30">
+          <parameter key="application_parameters" value="[]"/>
+        </operator>
+        <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="Performance (test fold)" width="90" x="205" y="30">
+          <parameter key="accuracy" value="true"/>
+          <parameter key="AUC" value="true"/>
+          <parameter key="precision" value="true"/>
+          <parameter key="recall" value="true"/>
+          <parameter key="f_measure" value="true"/>
+          <parameter key="true_positive" value="true"/>
+          <parameter key="false_positive" value="true"/>
+        </operator>
+        <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
+        <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
+        <connect from_op="Apply Model (test fold)" from_port="labelled data" to_op="Performance (test fold)" to_port="labelled data"/>
+        <connect from_op="Performance (test fold)" from_port="performance" to_port="performance"/>
+        </process>
+      </operator>
+      <connect from_op="1. Read CSV" from_port="output" to_op="2. Numerical to Binominal (Churn)" to_port="example set input"/>
+      <connect from_op="2. Numerical to Binominal (Churn)" from_port="example set output" to_op="3. Set Role (Churn = label)" to_port="example set input"/>
+      <connect from_op="3. Set Role (Churn = label)" from_port="example set output" to_op="4. Remove Duplicates" to_port="example set input"/>
+      <connect from_op="4. Remove Duplicates" from_port="example set output" to_op="5. Select Attributes (drop 3 redundant)" to_port="example set input"/>
+      <connect from_op="5. Select Attributes (drop 3 redundant)" from_port="example set output" to_op="6. Branch: one CV per model" to_port="input"/>
+      <connect from_op="6. Branch: one CV per model" from_port="output 1" to_op="7. 10-fold CV — Decision Tree (pruned)" to_port="training"/>
+      <connect from_op="7. 10-fold CV — Decision Tree (pruned)" from_port="averagable 1" to_port="result 1"/>
+      <connect from_op="6. Branch: one CV per model" from_port="output 2" to_op="8. 10-fold CV — Logistic Regression" to_port="training"/>
+      <connect from_op="8. 10-fold CV — Logistic Regression" from_port="averagable 1" to_port="result 2"/>
+      <connect from_op="6. Branch: one CV per model" from_port="output 3" to_op="9. 10-fold CV — k-NN (k = 11)" to_port="training"/>
+      <connect from_op="9. 10-fold CV — k-NN (k = 11)" from_port="averagable 1" to_port="result 3"/>
+      <connect from_op="6. Branch: one CV per model" from_port="output 4" to_op="10. 10-fold CV — Random Forest" to_port="training"/>
+      <connect from_op="10. 10-fold CV — Random Forest" from_port="averagable 1" to_port="result 4"/>
+      <connect from_op="6. Branch: one CV per model" from_port="output 5" to_op="11. 10-fold CV — Naive Bayes" to_port="training"/>
+      <connect from_op="11. 10-fold CV — Naive Bayes" from_port="averagable 1" to_port="result 5"/>
+    </process>
+  </operator>
+</process>

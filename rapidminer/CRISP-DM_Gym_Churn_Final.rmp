@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<process version="9.10.000">
+  <context>
+    <input/>
+    <output/>
+    <macros/>
+  </context>
+  <operator activated="true" class="process" compatibility="9.10.000" expanded="true" name="Process">
+    <parameter key="logverbosity" value="init"/>
+    <process expanded="true">
+      <operator activated="true" class="read_csv" compatibility="9.10.000" expanded="true" height="68" name="1. Read CSV" width="90" x="45" y="30">
+        <parameter key="csv_file" value="C:/gym/gym_churn_us.csv"/>
+        <parameter key="column_separators" value=","/>
+        <parameter key="first_row_as_names" value="true"/>
+        <parameter key="encoding" value="UTF-8"/>
+      </operator>
+      <operator activated="true" class="numerical_to_binominal" compatibility="9.10.000" expanded="true" height="82" name="2. Numerical to Binominal (Churn)" width="90" x="205" y="30">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="Churn"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="9.10.000" expanded="true" height="82" name="3. Set Role (Churn = label)" width="90" x="365" y="30">
+        <parameter key="attribute_name" value="Churn"/>
+        <parameter key="target_role" value="label"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="4. Branch: EDA / preparation" width="90" x="525" y="30">
+      </operator>
+      <operator activated="true" class="aggregate" compatibility="9.10.000" expanded="true" height="76" name="5. Aggregate (statistics)" width="90" x="685" y="-80">
+        <parameter key="use_default_aggregation" value="true"/>
+        <parameter key="attribute_filter_type" value="all"/>
+        <parameter key="default_aggregation_function" value="average"/>
+      </operator>
+      <operator activated="true" class="correlation_matrix" compatibility="9.10.000" expanded="true" height="76" name="6. Correlation Matrix" width="90" x="685" y="30">
+        <parameter key="attribute_filter_type" value="all"/>
+      </operator>
+      <operator activated="true" class="remove_duplicates" compatibility="9.10.000" expanded="true" height="94" name="7. Remove Duplicates" width="90" x="685" y="160">
+        <parameter key="attribute_filter_type" value="all"/>
+      </operator>
+      <operator activated="true" class="select_attributes" compatibility="9.10.000" expanded="true" height="76" name="8. Select Attributes (drop 3 redundant)" width="90" x="845" y="160">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="Phone|Contract_period|Avg_class_frequency_total"/>
+        <parameter key="invert_selection" value="true"/>
+        <parameter key="include_special_attributes" value="true"/>
+      </operator>
+      <operator activated="true" class="split_data" compatibility="9.10.000" expanded="true" height="94" name="9. Split Data 70/30 stratified (seed 42)" width="90" x="1005" y="160">
+        <enumeration key="partitions">
+          <parameter key="0" value="0.7"/>
+          <parameter key="1" value="0.3"/>
+        </enumeration>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="10. Branch: train / test" width="90" x="1165" y="160">
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="11. Branch: training set" width="90" x="1165" y="60">
+      </operator>
+      <operator activated="true" class="decision_tree" compatibility="9.10.000" expanded="true" height="76" name="12. Decision Tree (pruned, max_depth 4)" width="90" x="1325" y="20">
+        <parameter key="criterion" value="gain_ratio"/>
+        <parameter key="maximal_depth" value="4"/>
+        <parameter key="minimal_size_for_split" value="4"/>
+        <parameter key="minimal_leaf_size" value="2"/>
+        <parameter key="minimal_gain" value="0.1"/>
+        <parameter key="confidence" value="0.25"/>
+        <parameter key="no_pruning" value="false"/>
+        <parameter key="no_pre_pruning" value="false"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="13. Branch: tree model / predictions" width="90" x="1485" y="20">
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="14. Branch: tree predictions" width="90" x="1485" y="120">
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="15. Apply Model (tree)" width="90" x="1645" y="120">
+        <list key="application_parameters">
+        </list>
+      </operator>
+      <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="16. Performance (tree)" width="90" x="1805" y="120">
+        <parameter key="accuracy" value="true"/>
+        <parameter key="AUC" value="true"/>
+        <parameter key="precision" value="true"/>
+        <parameter key="recall" value="true"/>
+        <parameter key="f_measure" value="true"/>
+        <parameter key="true_positive" value="true"/>
+        <parameter key="false_positive" value="true"/>
+        <parameter key="true_negative" value="true"/>
+        <parameter key="false_negative" value="true"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="17. Branch: logistic model" width="90" x="1805" y="420">
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="18. Branch: logistic predictions" width="90" x="1965" y="420">
+      </operator>
+      <operator activated="true" class="create_lift_chart" compatibility="9.10.000" expanded="true" height="82" name="19. Lift Chart (logistic)" width="90" x="2125" y="420">
+        <parameter key="target_class" value="true"/>
+        <parameter key="binning_type" value="frequency"/>
+        <parameter key="number_of_bins" value="10"/>
+        <parameter key="show_bar_labels" value="true"/>
+      </operator>
+      <operator activated="true" class="normalize" compatibility="9.10.000" expanded="true" height="103" name="20. Normalize z-score (fit on training)" width="90" x="1325" y="330">
+        <parameter key="method" value="Z-transformation"/>
+        <parameter key="attribute_filter_type" value="all"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="21. Branch: scaled training" width="90" x="1485" y="330">
+      </operator>
+      <operator activated="true" class="logistic_regression" compatibility="9.10.000" expanded="true" height="76" name="22. Logistic Regression" width="90" x="1645" y="300">
+      </operator>
+      <operator activated="true" class="k_nn" compatibility="9.10.000" expanded="true" height="76" name="23. k-NN (k = 5)" width="90" x="1645" y="400">
+        <parameter key="k" value="5"/>
+        <parameter key="weighted_vote" value="true"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="24. Apply Model (scaled test)" width="90" x="1485" y="480">
+        <list key="application_parameters">
+        </list>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="25. Branch: scaled test" width="90" x="1645" y="560">
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="26. Apply Model (logistic)" width="90" x="1805" y="500">
+        <list key="application_parameters">
+        </list>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="27. Apply Model (k-NN)" width="90" x="1805" y="600">
+        <list key="application_parameters">
+        </list>
+      </operator>
+      <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="28. Performance (logistic)" width="90" x="1965" y="500">
+        <parameter key="accuracy" value="true"/>
+        <parameter key="AUC" value="true"/>
+        <parameter key="precision" value="true"/>
+        <parameter key="recall" value="true"/>
+        <parameter key="f_measure" value="true"/>
+        <parameter key="true_positive" value="true"/>
+        <parameter key="false_positive" value="true"/>
+        <parameter key="true_negative" value="true"/>
+        <parameter key="false_negative" value="true"/>
+      </operator>
+      <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="29. Performance (k-NN)" width="90" x="1965" y="600">
+        <parameter key="accuracy" value="true"/>
+        <parameter key="AUC" value="true"/>
+        <parameter key="precision" value="true"/>
+        <parameter key="recall" value="true"/>
+        <parameter key="f_measure" value="true"/>
+        <parameter key="true_positive" value="true"/>
+        <parameter key="false_positive" value="true"/>
+        <parameter key="true_negative" value="true"/>
+        <parameter key="false_negative" value="true"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="9.10.000" expanded="true" height="76" name="30. Branch: hold-out / cross-validation" width="90" x="845" y="700">
+      </operator>
+      <operator activated="true" class="x_validation" compatibility="9.10.000" expanded="true" height="150" name="31. 10-fold CV — Logistic Regression (best model)" width="90" x="1005" y="700">
+        <parameter key="number_of_validations" value="10"/>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <parameter key="create_complete_model" value="true"/>
+        <process expanded="true" height="110" width="300">
+          <operator activated="true" class="normalize" compatibility="9.10.000" expanded="true" height="103" name="Normalize (fit on training fold only)" width="90" x="45" y="30">
+            <parameter key="method" value="Z-transformation"/>
+            <parameter key="attribute_filter_type" value="all"/>
+          </operator>
+          <operator activated="true" class="logistic_regression" compatibility="9.10.000" expanded="true" height="76" name="Learner (training fold)" width="90" x="205" y="30">
+            <parameter key="C" value="10.0"/>
+            <parameter key="max_iterations" value="100000"/>
+            <parameter key="scale" value="true"/>
+          </operator>
+          <connect from_port="training" to_op="Normalize (fit on training fold only)" to_port="example set input"/>
+          <connect from_op="Normalize (fit on training fold only)" from_port="example set output" to_op="Learner (training fold)" to_port="training set"/>
+          <connect from_op="Learner (training fold)" from_port="model" to_port="model"/>
+        </process>
+        <process expanded="true" height="120" width="330">
+          <operator activated="true" class="apply_model" compatibility="9.10.000" expanded="true" height="76" name="Apply Model (test fold)" width="90" x="45" y="30">
+            <parameter key="application_parameters" value="[]"/>
+          </operator>
+          <operator activated="true" class="performance_binominal_classification" compatibility="9.10.000" expanded="true" height="82" name="Performance (test fold)" width="90" x="205" y="30">
+            <parameter key="accuracy" value="true"/>
+            <parameter key="AUC" value="true"/>
+            <parameter key="precision" value="true"/>
+            <parameter key="recall" value="true"/>
+            <parameter key="f_measure" value="true"/>
+          </operator>
+          <connect from_port="test set" to_op="Apply Model (test fold)" to_port="unlabelled data"/>
+          <connect from_port="model" to_op="Apply Model (test fold)" to_port="model"/>
+          <connect from_op="Apply Model (test fold)" from_port="labelled data" to_op="Performance (test fold)" to_port="labelled data"/>
+          <connect from_op="Performance (test fold)" from_port="performance" to_port="performance"/>
+        </process>
+      </operator>
+      <connect from_op="1. Read CSV" from_port="output" to_op="2. Numerical to Binominal (Churn)" to_port="example set input"/>
+      <connect from_op="2. Numerical to Binominal (Churn)" from_port="example set output" to_op="3. Set Role (Churn = label)" to_port="example set input"/>
+      <connect from_op="3. Set Role (Churn = label)" from_port="example set output" to_op="4. Branch: EDA / preparation" to_port="input"/>
+      <connect from_op="4. Branch: EDA / preparation" from_port="output 1" to_op="6. Correlation Matrix" to_port="example set"/>
+      <connect from_op="4. Branch: EDA / preparation" from_port="output 2" to_op="5. Aggregate (statistics)" to_port="example set input"/>
+      <connect from_op="4. Branch: EDA / preparation" from_port="output 3" to_op="7. Remove Duplicates" to_port="example set input"/>
+      <connect from_op="4. Branch: EDA / preparation" from_port="output 4" to_port="result 1"/>
+      <connect from_op="5. Aggregate (statistics)" from_port="example set output" to_port="result 2"/>
+      <connect from_op="6. Correlation Matrix" from_port="matrix" to_port="result 3"/>
+      <connect from_op="7. Remove Duplicates" from_port="example set output" to_op="8. Select Attributes (drop 3 redundant)" to_port="example set input"/>
+      <connect from_op="8. Select Attributes (drop 3 redundant)" from_port="example set output" to_op="30. Branch: hold-out / cross-validation" to_port="input"/>
+      <connect from_op="30. Branch: hold-out / cross-validation" from_port="output 1" to_op="9. Split Data 70/30 stratified (seed 42)" to_port="example set"/>
+      <connect from_op="30. Branch: hold-out / cross-validation" from_port="output 2" to_op="31. 10-fold CV — Logistic Regression (best model)" to_port="training"/>
+      <connect from_op="31. 10-fold CV — Logistic Regression (best model)" from_port="averagable 1" to_port="result 9"/>
+      <connect from_op="9. Split Data 70/30 stratified (seed 42)" from_port="partition 1" to_op="10. Branch: train / test" to_port="input"/>
+      <connect from_op="9. Split Data 70/30 stratified (seed 42)" from_port="partition 2" to_op="24. Apply Model (scaled test)" to_port="unlabelled data"/>
+      <connect from_op="10. Branch: train / test" from_port="output 1" to_op="11. Branch: training set" to_port="input"/>
+      <connect from_op="10. Branch: train / test" from_port="output 2" to_op="20. Normalize z-score (fit on training)" to_port="example set input"/>
+      <connect from_op="10. Branch: train / test" from_port="output 3" to_op="15. Apply Model (tree)" to_port="unlabelled data"/>
+      <connect from_op="11. Branch: training set" from_port="output 1" to_op="12. Decision Tree (pruned, max_depth 4)" to_port="training set"/>
+      <connect from_op="12. Decision Tree (pruned, max_depth 4)" from_port="model" to_op="13. Branch: tree model / predictions" to_port="input"/>
+      <connect from_op="13. Branch: tree model / predictions" from_port="output 1" to_op="15. Apply Model (tree)" to_port="model"/>
+      <connect from_op="22. Logistic Regression" from_port="model" to_op="17. Branch: logistic model" to_port="input"/>
+      <connect from_op="13. Branch: tree model / predictions" from_port="output 3" to_port="result 4"/>
+      <connect from_op="15. Apply Model (tree)" from_port="labelled data" to_op="14. Branch: tree predictions" to_port="input"/>
+      <connect from_op="14. Branch: tree predictions" from_port="output 1" to_op="16. Performance (tree)" to_port="labelled data"/>
+      <connect from_op="26. Apply Model (logistic)" from_port="labelled data" to_op="18. Branch: logistic predictions" to_port="input"/>
+      <connect from_op="16. Performance (tree)" from_port="performance" to_port="result 5"/>
+      <connect from_op="19. Lift Chart (logistic)" from_port="lift pareto chart" to_port="result 6"/>
+      <connect from_op="20. Normalize z-score (fit on training)" from_port="example set output" to_op="21. Branch: scaled training" to_port="input"/>
+      <connect from_op="20. Normalize z-score (fit on training)" from_port="preprocessing model" to_op="24. Apply Model (scaled test)" to_port="model"/>
+      <connect from_op="21. Branch: scaled training" from_port="output 1" to_op="22. Logistic Regression" to_port="training set"/>
+      <connect from_op="21. Branch: scaled training" from_port="output 2" to_op="23. k-NN (k = 5)" to_port="training set"/>
+      <connect from_op="24. Apply Model (scaled test)" from_port="labelled data" to_op="25. Branch: scaled test" to_port="input"/>
+      <connect from_op="25. Branch: scaled test" from_port="output 1" to_op="26. Apply Model (logistic)" to_port="unlabelled data"/>
+      <connect from_op="25. Branch: scaled test" from_port="output 2" to_op="27. Apply Model (k-NN)" to_port="unlabelled data"/>
+      <connect from_op="17. Branch: logistic model" from_port="output 1" to_op="26. Apply Model (logistic)" to_port="model"/>
+      <connect from_op="17. Branch: logistic model" from_port="output 2" to_op="19. Lift Chart (logistic)" to_port="model"/>
+      <connect from_op="23. k-NN (k = 5)" from_port="model" to_op="27. Apply Model (k-NN)" to_port="model"/>
+      <connect from_op="18. Branch: logistic predictions" from_port="output 1" to_op="28. Performance (logistic)" to_port="labelled data"/>
+      <connect from_op="18. Branch: logistic predictions" from_port="output 2" to_op="19. Lift Chart (logistic)" to_port="example set"/>
+      <connect from_op="27. Apply Model (k-NN)" from_port="labelled data" to_op="29. Performance (k-NN)" to_port="labelled data"/>
+      <connect from_op="28. Performance (logistic)" from_port="performance" to_port="result 7"/>
+      <connect from_op="29. Performance (k-NN)" from_port="performance" to_port="result 8"/>
+    </process>
+  </operator>
+</process>
