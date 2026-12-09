@@ -1,19 +1,13 @@
-# -*- coding: utf-8 -*-
+"""CRISP-DM Gym Churn — data understanding, preparation, modeling and evaluation.
+
+Reads data/gym_churn_us.csv, writes every number (placeholders included) to
+output/results.json, and renders the figures used in the reports with correct
+Persian shaping at 200 dpi.
+
+The numbers must agree with the RapidMiner process results; investigate before
+editing the narrative if they do not.
 """
-CRISP-DM Gym Churn — data understanding + preparation + modeling (Python side).
 
-Reproducible analysis with a fixed random seed (42). Reads
-`data/gym_churn_us.csv`, writes every placeholder value (numbers AND the Persian
-sentence placeholders) to `output/results.json`, and renders the four Python
-figures into `figures/` at 200 dpi with correct Persian shaping (arabic-reshaper
-+ python-bidi, Vazirmatn font).
-
-Run from anywhere (paths are anchored to this file's project root):
-    "C:/Program Files/Python311/python.exe" python/analysis.py
-
-Python and RapidMiner results must agree; if they do not, investigate before
-editing the narrative.
-"""
 import json
 import os
 import random

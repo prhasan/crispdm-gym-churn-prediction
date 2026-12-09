@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<process version="9.10.000">
+  <context>
+    <input/>
+    <output/>
+    <macros/>
+  </context>
+  <operator activated="true" class="process" compatibility="9.10.000" expanded="true" name="Process">
+    <parameter key="logverbosity" value="init"/>
+    <process expanded="true">
+      <operator activated="true" class="read_csv" compatibility="9.10.000" expanded="true" height="68" name="Read CSV" width="90" x="45" y="30">
+        <parameter key="csv_file" value="C:/gym/gym_churn_us.csv"/>
+        <parameter key="column_separators" value=","/>
+        <parameter key="first_row_as_names" value="true"/>
+        <parameter key="encoding" value="UTF-8"/>
+      </operator>
+      <operator activated="true" class="numerical_to_binominal" compatibility="9.10.000" expanded="true" height="82" name="Numerical to Binominal" width="90" x="205" y="30">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="Churn"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="9.10.000" expanded="true" height="82" name="Set Role" width="90" x="365" y="30">
+        <parameter key="attribute_name" value="Churn"/>
+        <parameter key="target_role" value="label"/>
+      </operator>
+      <operator activated="true" class="remove_duplicates" compatibility="9.10.000" expanded="true" height="94" name="Remove Duplicates" width="90" x="525" y="30">
+        <parameter key="attribute_filter_type" value="all"/>
+      </operator>
+      <operator activated="true" class="select_attributes" compatibility="9.10.000" expanded="true" height="76" name="Select Attributes" width="90" x="685" y="30">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="Phone|Contract_period|Avg_class_frequency_total"/>
+        <parameter key="invert_selection" value="true"/>
+        <parameter key="include_special_attributes" value="true"/>
+      </operator>
+      <operator activated="true" class="normalize" compatibility="9.10.000" expanded="true" height="103" name="Normalize" width="90" x="845" y="30">
+        <parameter key="method" value="Z-transformation"/>
+        <parameter key="attribute_filter_type" value="all"/>
+      </operator>
+      <operator activated="true" class="split_data" compatibility="9.10.000" expanded="true" height="94" name="Split Data" width="90" x="1005" y="30">
+        <enumeration key="partitions">
+          <parameter key="0" value="0.7"/>
+          <parameter key="1" value="0.3"/>
+        </enumeration>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+      </operator>
+      <connect from_op="Read CSV" from_port="output" to_op="Numerical to Binominal" to_port="example set input"/>
+      <connect from_op="Numerical to Binominal" from_port="example set output" to_op="Set Role" to_port="example set input"/>
+      <connect from_op="Set Role" from_port="example set output" to_op="Remove Duplicates" to_port="example set input"/>
+      <connect from_op="Remove Duplicates" from_port="example set output" to_op="Select Attributes" to_port="example set input"/>
+      <connect from_op="Select Attributes" from_port="example set output" to_op="Normalize" to_port="example set input"/>
+      <connect from_op="Normalize" from_port="example set output" to_op="Split Data" to_port="example set"/>
+      <connect from_op="Split Data" from_port="training set" to_port="result 1"/>
+      <connect from_op="Split Data" from_port="test set" to_port="result 2"/>
+      <portSpacing port="source_input 1" spacing="0"/>
+      <portSpacing port="sink_result 1" spacing="0"/>
+      <portSpacing port="sink_result 2" spacing="0"/>
+    </process>
+  </operator>
+</process>
