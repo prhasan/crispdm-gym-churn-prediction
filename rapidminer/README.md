@@ -27,8 +27,8 @@ run_process.bat "C:\gym\rmp\CRISP-DM_Gym_Churn_Final.rmp"
 
 **با اسکریپت (داده را هم خودکار کپی می‌کند):**
 ```bash
-python rapidminer/run_rmp.py            # فقط فایل واحد  → 1/1 OK
-python rapidminer/run_rmp.py --steps    # + نسخه‌های مرحله‌ای → 5/5 OK
+rapidminer/run_rmp.py            # فقط فایل واحد  → 1/1 OK
+rapidminer/run_rmp.py --steps    # + نسخه‌های مرحله‌ای → 5/5 OK
 ```
 
 ## نکات مهم

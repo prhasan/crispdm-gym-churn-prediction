@@ -44,14 +44,10 @@
 
 ## ابزارها
 
-11. **Pedregosa, F., et al. (2011).** *Scikit-learn: Machine Learning in Python.*
-    Journal of Machine Learning Research, 12, 2825–2830.
-    <https://jmlr.org/papers/v12/pedregosa11a.html>
-
-12. **RapidMiner Documentation** (9.10). <https://docs.rapidminer.com/>
+11. **RapidMiner Documentation** (9.10). <https://docs.rapidminer.com/>
 
 ## داده
 
-13. **Vinueza, A.** *Gym Customers Churn — Features and Churn.* Kaggle.
+12. **Vinueza, A.** *Gym Customers Churn — Features and Churn.* Kaggle.
     <https://www.kaggle.com/datasets/adrianvinueza/gym-customers-features-and-churn>
     مجوز: CC BY-NC-SA 4.0 — جزئیات در `data/LICENSE-DATA.md`.

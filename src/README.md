@@ -1,6 +1,6 @@
 # src/
 
-کدهای Python (مکمل RapidMiner). همه با **Python 3.11** اجرا شده‌اند.
+اسکریپت‌های مکمل RapidMiner.
 
 | فایل | نقش | خروجی |
 |---|---|---|
@@ -9,17 +9,18 @@
 | `build_docx.py` | گزارش فارسی CRISP-DM (RTL، B Nazanin، شمارهٔ صفحه، شکل‌ها) | `reports/CRISP-DM_Gym_Churn_FA.docx` |
 | `build_technical_report.py` | گزارش فنی ۱۲ بخشی با جدول‌ها و نمودارها | `reports/Technical_Report_FA.docx` |
 | `render_pdf.py` | تبدیل DOCX به PDF با Word COM | `*.pdf` |
-| `run_rmp.py` | اجرای دسته‌ای پنج فایل `.rmp` و گزارش OK/خطا | خروجی کنسول |
 
 ## ترتیب اجرا
 
-```bash
-python src/analysis.py
-python src/make_extra_figures.py
-python src/build_technical_report.py
-python src/build_docx.py
-python src/render_pdf.py
-```
+اسکریپت‌ها را به همین ترتیب اجرا کنید:
+
+| گام | فایل | خروجی |
+|---|---|---|
+| ۱ | `analysis.py` | `reports/results.json` |
+| ۲ | `make_extra_figures.py` | `figures/*.png` |
+| ۳ | `build_technical_report.py` | گزارش فنی DOCX |
+| ۴ | `build_docx.py` | گزارش CRISP-DM DOCX |
+| ۵ | `render_pdf.py` | PDFها |
 
 ## وابستگی‌ها
 

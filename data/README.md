@@ -9,8 +9,8 @@
 ## بررسی صحت فایل
 
 ```bash
-python data/fetch_data.py            # فقط SHA-256 را چک می‌کند
-python data/fetch_data.py --download # دریافت دوباره از Kaggle (نیازمند kaggle.json)
+data/fetch_data.py            # فقط SHA-256 را چک می‌کند
+data/fetch_data.py --download # دریافت دوباره از Kaggle (نیازمند kaggle.json)
 ```
 
 مقدار مورد انتظار:
@@ -24,6 +24,6 @@ python data/fetch_data.py --download # دریافت دوباره از Kaggle (ن
 فایل‌های `.rmp` داده را از `C:/gym/gym_churn_us.csv` می‌خوانند، چون launcher رپیدماینر در ویندوز
 مسیرهای شامل حروف فارسی/یونیکد را خراب می‌کند. برای اجرا یکی از این دو کار را بکنید:
 
-1. `python rapidminer/run_rmp.py` را اجرا کنید (خودش فایل را به `C:\gym` کپی می‌کند)، یا
+1. `rapidminer/run_rmp.py` را اجرا کنید (خودش فایل را به `C:\gym` کپی می‌کند)، یا
 2. فایل را دستی به `C:\gym\gym_churn_us.csv` کپی کنید، یا
 3. در عملگر `Read CSV` پارامتر `csv_file` را به مسیر خودتان تغییر دهید.

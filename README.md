@@ -1,9 +1,9 @@
-# پیش‌بینی ترک عضویت باشگاه با CRISP-DM — RapidMiner + Python
+# پیش‌بینی ترک عضویت باشگاه با CRISP-DM — RapidMiner
 
-**Gym Customer Churn Prediction — a reproducible CRISP-DM case study (RapidMiner 9.10.14 + Python)**
+**Gym Customer Churn Prediction — a reproducible CRISP-DM case study (RapidMiner 9.10.14)**
 
 پروژه‌ای کامل و اجراشده برای یک مسئلهٔ واقعی کسب‌وکار: پیش‌بینی اینکه کدام عضو باشگاه ورزشی عضویتش را
-ترک می‌کند، با اجرای کامل چرخهٔ CRISP-DM در **RapidMiner** و کنترل مستقل نتایج در **Python**.
+ترک می‌کند، با اجرای کامل چرخهٔ CRISP-DM در **RapidMiner** و کنترل صحت نتایج.
 
 > همهٔ اعداد این مخزن از اجرای واقعی فایل‌های همین مخزن روی دادهٔ اصلی به دست آمده‌اند؛ هیچ عدد یا نموداری
 > ساختگی نیست. فایل‌های `.rmp` با `Process finished successfully` اجرا شده‌اند.
@@ -129,7 +129,7 @@
 .
 ├── data/          دادهٔ خام + مجوز داده + اسکریپت دریافت
 ├── rapidminer/    فایل واحد .rmp (کل پروژه) + steps/ (نسخه‌های مرحله‌ای آموزشی) + اسکریپت اجرا
-├── src/           کدهای Python: تحلیل، شکل‌ها، ساخت گزارش، اجرای دسته‌ای
+├── src/           اسکریپت‌های تحلیل، ساخت شکل‌ها و گزارش‌ها، اجرای دسته‌ای
 ├── figures/       ۱۶ نمودار و جدول تولیدشده از دادهٔ واقعی
 ├── reports/       گزارش فارسی CRISP-DM + گزارش فنی PDF + results.json + REPORT.md
 ├── docs/          متن منبع (narrative) و SCREENSHOTS.md
@@ -172,7 +172,7 @@
 | تقسیم ۷۰/۳۰ طبقه‌ای (seed 42) | ارزیابی روی داده‌ای که در آموزش دیده نشده |
 
 **جلوگیری از نشت اطلاعات (Data Leakage):** مقیاس‌بندی در اعتبارسنجی متقابل فقط روی fold آموزش
-برازش می‌شود — در Python با `Pipeline` و در RapidMiner با قرار دادن `Normalize` داخل زیرفرایند
+برازش می‌شود — در تحلیل مکمل با `Pipeline` و در RapidMiner با قرار دادن `Normalize` داخل زیرفرایند
 آموزش و `create_complete_model = true`.
 
 ---
@@ -270,25 +270,23 @@ rapidminer\run_process.bat "C:\gym\rmp\CRISP-DM_Gym_Churn_Final.rmp"
 اجرای همهٔ فرایندها به‌صورت دسته‌ای:
 
 ```bash
-python rapidminer/run_rmp.py     # خروجی: 5/5 processes finished successfully
+rapidminer/run_rmp.py            # فایل واحد  → 1/1 processes finished successfully
+rapidminer/run_rmp.py --steps    # + نسخه‌های مرحله‌ای → 5/5
 ```
 
 ---
 
 ## بازتولید نتایج
 
-```bash
-# ۱) تحلیل و ساخت results.json  (Python 3.11 + pandas/scikit-learn/matplotlib)
-python src/analysis.py
+اسکریپت‌های پوشهٔ `src/` را به همین ترتیب اجرا کنید:
 
-# ۲) تولید شکل‌ها
-python src/make_extra_figures.py
-
-# ۳) ساخت گزارش‌ها و PDF (نیازمند Microsoft Word برای مرحلهٔ PDF)
-python src/build_technical_report.py
-python src/build_docx.py
-python src/render_pdf.py
-```
+| گام | اسکریپت | خروجی |
+|---|---|---|
+| ۱ | `src/analysis.py` | `reports/results.json` (همهٔ اعداد) |
+| ۲ | `src/make_extra_figures.py` | ۱۸ نمودار در `figures/` |
+| ۳ | `src/build_technical_report.py` | گزارش فنی (DOCX) |
+| ۴ | `src/build_docx.py` | گزارش CRISP-DM (DOCX) |
+| ۵ | `src/render_pdf.py` | هر دو PDF (نیازمند Microsoft Word) |
 
 `src/analysis.py` با seed ثابت ۴۲ اجرا می‌شود و همهٔ اعداد را در `reports/results.json` می‌نویسد؛
 اجرای دوباره همان مقادیر را می‌دهد.
@@ -327,8 +325,6 @@ python src/render_pdf.py
    Selection.* IJCAI-95, 1137–1143.
 8. Fawcett, T. (2006). *An Introduction to ROC Analysis.* Pattern Recognition Letters, 27(8),
    861–874. DOI: [10.1016/j.patrec.2005.10.010](https://doi.org/10.1016/j.patrec.2005.10.010)
-9. Pedregosa, F. et al. (2011). *Scikit-learn: Machine Learning in Python.*
-   JMLR 12, 2825–2830. <https://jmlr.org/papers/v12/pedregosa11a.html>
 10. RapidMiner Documentation — <https://docs.rapidminer.com/>
 
 ---
