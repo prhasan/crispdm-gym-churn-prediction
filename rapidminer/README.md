@@ -1,44 +1,45 @@
 # rapidminer/
 
-پنج فرایند آمادهٔ اجرا برای **RapidMiner Studio 9.10.14**. همه با اجرای واقعی تست شده‌اند.
+**یک فایل، همهٔ مراحل:** `CRISP-DM_Gym_Churn_Final.rmp` — با **۵۴ عملگر و ۱۳ خروجی نتیجه**،
+برای **RapidMiner Studio 9.10.14**. اجرای واقعی آن تست شده است (`Process finished successfully`).
 
-| فایل | مرحله | خروجی‌ها |
+| بخش داخل همان فایل | عملگرها | خروجی |
 |---|---|---|
-| `01_data_understanding.rmp` | خواندن، `Set Role` (Churn = label)، `Aggregate`، `Correlation Matrix` | داده، جدول آمار، ماتریس همبستگی |
-| `02_preparation.rmp` | `Remove Duplicates`، `Select Attributes`، `Normalize`، `Split Data` | مجموعه آموزش و آزمون |
-| `03_modeling.rmp` | درخت (هرس‌شده)، لجستیک، k-NN + `Apply Model` + `Performance` | مدل‌ها و معیارها |
-| `04_cross_validation.rmp` | پنج شاخهٔ `X-Validation` (۱۰ تایی، stratified) | دقت میانگین هر مدل |
-| `CRISP-DM_Gym_Churn_Final.rmp` | **همهٔ موارد بالا در یک بوم** + `Create Lift Chart` + شاخهٔ CV | ۹ نتیجه (۸ جدول/مدل + Lift Chart) |
+| خواندن و هدف | `Read CSV` → `Numerical to Binominal` → `Set Role` | داده با نقش label |
+| درک داده | `Aggregate` · `Correlation Matrix` | جدول آمار · ماتریس همبستگی |
+| آماده‌سازی | `Remove Duplicates` → `Select Attributes` → `Split Data` 70/30 | مجموعه آموزش/آزمون |
+| مدل‌ها | `Decision Tree (pruned)` · `Normalize`+`Logistic Regression` · `Normalize`+`k-NN` | سه مدل hold-out |
+| ارزیابی | `Apply Model` + `Performance` (Accuracy، Precision، Recall، Specificity، F1، AUC، TP/FP/TN/FN) | Performance Vector |
+| نمودار | `Create Lift Chart` | Lift Chart |
+| اعتبارسنجی | پنج شاخهٔ `X-Validation` (۱۰ تایی، stratified، seed 42) برای درخت، لجستیک، k-NN، جنگل تصادفی، Naive Bayes | دقت هر مدل |
+
+`steps/` نسخه‌های مرحله‌به‌مرحله (۰۱ تا ۰۴) برای توضیح سر کلاس است و برای اجرای پروژه لازم نیست.
 
 ## اجرا
 
-**رابط گرافیکی:** `File → Open Process…` → فایل `.rmp` → دکمهٔ Run (▶) → پنل Results.
+**رابط گرافیکی:** `File → Open Process…` → `CRISP-DM_Gym_Churn_Final.rmp` → دکمهٔ Run (▶) →
+پنل Results (۱۳ نتیجه).
 
 **خط فرمان:**
 ```bat
 run_process.bat "C:\gym\rmp\CRISP-DM_Gym_Churn_Final.rmp"
 ```
 
-**همه با هم (Python):**
+**با اسکریپت (داده را هم خودکار کپی می‌کند):**
 ```bash
-python run_rmp.py
-# CRISP-DM_Gym_Churn_Final.rmp   OK
-# 04_cross_validation.rmp        OK
-# 01_data_understanding.rmp      OK
-# 02_preparation.rmp             OK
-# 03_modeling.rmp                OK
-# 5/5 processes finished successfully
+python rapidminer/run_rmp.py            # فقط فایل واحد  → 1/1 OK
+python rapidminer/run_rmp.py --steps    # + نسخه‌های مرحله‌ای → 5/5 OK
 ```
 
 ## نکات مهم
 
-- **مسیر داده:** `csv_file = C:/gym/gym_churn_us.csv`. مسیرهای فارسی در launcher رپیدماینرِ ویندوز
-  خراب می‌شوند، بنابراین داده در یک مسیر ASCII کپی می‌شود. `run_rmp.py` این کار را خودکار انجام می‌دهد.
-- **هرس درخت:** در همهٔ فایل‌ها صریح تنظیم شده است: `maximal_depth = 4`، `minimal_leaf_size = 2`،
+- **مسیر داده:** `csv_file = C:/gym/gym_churn_us.csv`. launcher رپیدماینر در ویندوز مسیرهای
+  غیر-ASCII را خراب می‌کند، بنابراین `run_rmp.py` داده را خودکار به `C:\gym` کپی می‌کند.
+- **هرس:** در همهٔ شاخه‌ها صریح تنظیم شده: `maximal_depth = 4`، `minimal_leaf_size = 2`،
   `minimal_gain = 0.1`، `confidence = 0.25`، `no_pruning = false`.
-- **جلوگیری از نشت داده:** در `04_cross_validation.rmp` عملگر `Normalize` **داخل** زیرفرایند آموزش
-  هر fold قرار دارد و `create_complete_model = true` است، پس fold آزمون با پارامترهای همان fold
+- **جلوگیری از نشت داده:** در شاخه‌های `X-Validation`، عملگر `Normalize` **داخل** زیرفرایند
+  آموزش هر fold است و `create_complete_model = true`؛ پس fold آزمون با پارامترهای همان fold
   مقیاس می‌شود.
-- **نمودار:** در نسخهٔ ۹.۱۰ فقط `Create Lift Chart` عملگر نمودارساز است؛ بقیهٔ نمودارها در پنل
-  Results روی خروجی‌ها ساخته می‌شوند (و نسخهٔ PNG آماده در `figures/` موجود است).
-- عملگر `Statistics` در ۹.۱۰ حذف شده است؛ جای آن از `Aggregate` استفاده شده.
+- **نمودار:** در ۹.۱۰ تنها `Create Lift Chart` عملگر نمودارساز است؛ بقیهٔ نمودارها در پنل Results
+  روی خروجی‌ها ساخته می‌شوند (PNG آماده در `figures/`).
+- عملگر `Statistics` در ۹.۱۰ حذف شده؛ جای آن `Aggregate` استفاده شده است.

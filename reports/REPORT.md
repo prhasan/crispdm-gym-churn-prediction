@@ -95,11 +95,11 @@
 - `rapidminer/CRISP-DM_Gym_Churn_Final.rmp` — **فایل نهایی، یک فرایند کامل و اجراشده** (RapidMiner 9.10.14):
   Read CSV → Numerical to Binominal → Set Role(Churn = label) → [Aggregate، Correlation Matrix]
   → Remove Duplicates → Select Attributes → Split Data 70/30 → سه شاخهی Decision Tree / Logistic
-  Regression / k-NN → Apply Model → Performance، به‌همراه **Lift Chart**. هشت خروجی نتیجه دارد:
+  Regression / k-NN → Apply Model → Performance، به‌همراه **Lift Chart** و **پنج شاخهٔ X-Validation** (۱۰ تایی، برای هر پنج مدل). در نسخهٔ نهایی همهٔ فایل‌ها در همین یک فایل مجتمع شده‌اند: **۵۴ عملگر و ۱۳ خروجی نتیجه**. خروجی‌ها:
   نمونهی داده، جدول آمار، ماتریس همبستگی، مدل درخت، Performance درخت، Lift Chart، و Performance
   لجستیک و k-NN.
 - `rapidminer/01..03.rmp` — سه فرایند مرحله‌به‌مرحله، **اجرا شد و موفق** (batch mode).
-- `rapidminer/04_cross_validation.rmp` — **اجرا شد و موفق**: سه شاخهٔ X-Validation با
+- `rapidminer/04_cross_validation.rmp` — **اجرا شد و موفق**: پنج شاخهٔ X-Validation با
   `number_of_validations = 10` و نمونه‌گیری stratified (seed 42) برای درخت هرس‌شده، لجستیک و k-NN.
 - درخت تصمیم در همهٔ فایل‌ها صریحاً هرس‌شده تعریف شده است: `maximal_depth = 4`،
   `minimal_leaf_size = 2`، `minimal_gain = 0.1`، `confidence = 0.25`، `no_pruning = false`.

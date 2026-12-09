@@ -1,12 +1,14 @@
-"""Run the three fixed CRISP-DM RapidMiner processes headlessly and report honestly.
+"""Run the consolidated RapidMiner process (and optionally the step-by-step files).
 
-Usage:
-    "C:/Program Files/Python311/python.exe" run_rmp.py
+    python run_rmp.py            # only the single consolidated process
+    python run_rmp.py --steps    # also runs rapidminer/steps/*.rmp
 
-Works the moment Studio holds a valid licence. Until then every process stops at
-DataRowLimitCheck with 'license only permits up to 0 rows' — that is the licence, not the file.
+The .rmp files read the dataset from C:/gym/gym_churn_us.csv because the RapidMiner
+launcher mangles non-ASCII paths on Windows; this script copies the CSV there (and
+mirrors each process to an ASCII path) before running.
 """
 import os
+import shutil
 import subprocess
 import sys
 
@@ -14,13 +16,9 @@ STUDIO = r"C:\Program Files\RapidMiner\RapidMiner Studio"
 BATCH = os.path.join(STUDIO, "scripts", "rapidminer-batch.bat")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-PROCESSES = [
-    "CRISP-DM_Gym_Churn_Final.rmp",
-    "04_cross_validation.rmp",
-    "01_data_understanding.rmp",
-    "02_preparation.rmp",
-    "03_modeling.rmp",
-]
+HERE_ROOT = os.path.dirname(HERE)
+DATA_SRC = os.path.join(HERE_ROOT, "data", "gym_churn_us.csv")
+DATA_DST = r"C:\gym\gym_churn_us.csv"
 
 MARKERS = {
     "LICENSE_BLOCKED": "only permits up to 0 rows",
@@ -30,16 +28,17 @@ MARKERS = {
 }
 
 
-def run_one(name):
-    path = os.path.join(HERE, name)
+def run_one(path):
+    name = os.path.basename(path)
     if not os.path.exists(path):
-        # the JVM mangles non-ASCII paths in -f, so mirror to an ASCII dir first
         return "MISSING", f"{path} not found"
+    if os.path.exists(DATA_SRC):
+        os.makedirs(os.path.dirname(DATA_DST), exist_ok=True)
+        shutil.copy2(DATA_SRC, DATA_DST)
     ascii_dir = r"C:\gym\rmp"
     os.makedirs(ascii_dir, exist_ok=True)
     ascii_path = os.path.join(ascii_dir, name)
-    with open(path, "rb") as src, open(ascii_path, "wb") as dst:
-        dst.write(src.read())
+    shutil.copy2(path, ascii_path)
 
     cmd = ["cmd.exe", "/c", BATCH, "-f", ascii_path]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -52,18 +51,21 @@ def run_one(name):
 
 
 def main():
-    results = []
-    for name in PROCESSES:
-        verdict, detail = run_one(name)
-        results.append((name, verdict, detail))
-        print(f"{name:34s} {verdict:16s} {detail[:110]}")
+    targets = [os.path.join(HERE, "CRISP-DM_Gym_Churn_Final.rmp")]
+    if "--steps" in sys.argv:
+        steps = os.path.join(HERE, "steps")
+        if os.path.isdir(steps):
+            targets += [os.path.join(steps, f) for f in sorted(os.listdir(steps)) if f.endswith(".rmp")]
 
-    ok = sum(1 for _, v, _ in results if v == "OK")
-    print(f"\n{ok}/{len(PROCESSES)} processes finished successfully")
-    if ok == 0:
-        print("All blocked on the Studio licence (activate Studio, then re-run this script).")
-        print("Python parity results meanwhile: output/rapidminer_equiv/results.json")
-    return 0 if ok == len(PROCESSES) else 1
+    verdicts = []
+    for path in targets:
+        verdict, detail = run_one(path)
+        verdicts.append(verdict)
+        print(f"{os.path.basename(path):38s} {verdict:16s} {detail[:100]}")
+
+    ok = verdicts.count("OK")
+    print(f"\n{ok}/{len(targets)} processes finished successfully")
+    return 0 if ok == len(targets) else 1
 
 
 if __name__ == "__main__":

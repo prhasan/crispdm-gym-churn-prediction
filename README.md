@@ -60,6 +60,35 @@
 
 ---
 
+## 📄 گزارش‌های نهایی (PDF)
+
+دو گزارش کامل، هر دو با اعداد همین مخزن تولید شده‌اند:
+
+| گزارش | صفحه | حجم | مشاهده در گیت‌هاب | دانلود مستقیم |
+|---|---|---|---|---|
+| **گزارش CRISP-DM (فارسی)** | ۱۵ | ۱٫۵ مگابایت | [نمایش](https://github.com/prhasan/crispdm-gym-churn-prediction/blob/main/reports/CRISP-DM_Gym_Churn_FA.pdf) | [دانلود](https://raw.githubusercontent.com/prhasan/crispdm-gym-churn-prediction/main/reports/CRISP-DM_Gym_Churn_FA.pdf) |
+| **گزارش فنی (۱۲ بخشی)** | ۱۰ | ۱٫۰ مگابایت | [نمایش](https://github.com/prhasan/crispdm-gym-churn-prediction/blob/main/reports/Technical_Report_FA.pdf) | [دانلود](https://raw.githubusercontent.com/prhasan/crispdm-gym-churn-prediction/main/reports/Technical_Report_FA.pdf) |
+
+**فهرست گزارش CRISP-DM:** ۱) درک کسب‌وکار · ۲) درک داده · ۳) آماده‌سازی داده ·
+۴) مدل‌سازی (شامل بیش‌برازش، اعتبارسنجی متقابل ۱۰ تایی و هرس) · منابع داده و ابزار.
+قالب: A4، راست‌به‌چپ، B Nazanin 13، متن justify، شمارهٔ صفحه، ۱۸ تصویر.
+
+**فهرست گزارش فنی:** ۱) معرفی و مسئله · ۲) درک کسب‌وکار · ۳) دیتاست و منبع ·
+۴) شناخت داده · ۵) تحلیل آماری و نمودارها · ۶) پیش‌پردازش · ۷) جدول عملگرهای RapidMiner ·
+۸) مدل‌سازی · ۹) تنظیم ابرپارامترها · ۱۰) ارزیابی و معیارها · ۱۱) مقایسهٔ مدل‌ها و
+کنترل بیش‌برازش · ۱۲) تحلیل نتایج، محدودیت‌ها و نتیجه‌گیری.
+
+**مهم‌ترین اعدادی که در گزارش‌ها تحلیل شده‌اند:**
+
+- نرخ ترک ۲۶٫۵٪؛ بدون مقدار گمشده و بدون رکورد تکراری
+- مدل منتخب: **رگرسیون لجستیک** — دقت ۹۰٫۱٪ · AUC ۰٫۹۶ · PR-AUC ۰٫۹۱۳ · Specificity ۹۴٫۳٪
+- اعتبارسنجی متقابل ۱۰ تایی: لجستیک **۹۰٫۹٪ ± ۱٫۴** در برابر درخت ۸۷٫۸٪ و k-NN ۸۸٫۱٪
+- هرس: درخت بدون هرس (عمق ۱۷، ۲۹۰ برگ) آموزش ۱۰۰٪ / آزمون ۸۵٫۶٪ → با هرس (۱۶ برگ) ۸۹٫۶٪ / ۸۷٫۵٪
+- همان نتایج در RapidMiner: لجستیک ۹۱٫۵٪ · k-NN ۸۸٫۰٪ · درخت ۸۶٫۶٪
+
+
+---
+
 ## مسئلهٔ کسب‌وکار (Business Understanding)
 
 | مؤلفه | مقدار |
@@ -99,7 +128,7 @@
 ```
 .
 ├── data/          دادهٔ خام + مجوز داده + اسکریپت دریافت
-├── rapidminer/    پنج فایل .rmp (چهار مرحله‌ای + نسخهٔ نهایی) و اسکریپت اجرا
+├── rapidminer/    فایل واحد .rmp (کل پروژه) + steps/ (نسخه‌های مرحله‌ای آموزشی) + اسکریپت اجرا
 ├── src/           کدهای Python: تحلیل، شکل‌ها، ساخت گزارش، اجرای دسته‌ای
 ├── figures/       ۱۶ نمودار و جدول تولیدشده از دادهٔ واقعی
 ├── reports/       گزارش فارسی CRISP-DM + گزارش فنی PDF + results.json + REPORT.md
@@ -208,13 +237,22 @@
 
 نسخهٔ آزموده‌شده: **RapidMiner Studio 9.10.14** (ویندوز).
 
-| فایل | نقش |
+### یک فایل، همهٔ مراحل
+
+**`rapidminer/CRISP-DM_Gym_Churn_Final.rmp`** تنها فایل لازم است: هر چهار مرحله در یک بوم، با
+**۵۴ عملگر و ۱۳ خروجی نتیجه**. چیزی جداگانه لازم نیست.
+
+| بخش داخل همان فایل | عملگرها |
 |---|---|
-| `rapidminer/01_data_understanding.rmp` | خواندن، تعیین label، آمار، ماتریس همبستگی |
-| `rapidminer/02_preparation.rmp` | پاک‌سازی، انتخاب ویژگی، نرمال‌سازی، تقسیم |
-| `rapidminer/03_modeling.rmp` | سه مدل + Apply Model + Performance |
-| `rapidminer/04_cross_validation.rmp` | CV ۱۰ تایی برای پنج مدل (leakage-safe) |
-| `rapidminer/CRISP-DM_Gym_Churn_Final.rmp` | **فایل نهایی:** کل مسیر در یک بوم + Lift Chart + شاخهٔ CV |
+| خواندن و هدف | `Read CSV` → `Numerical to Binominal` → `Set Role` (Churn = label) |
+| درک داده | `Aggregate` (آمار) · `Correlation Matrix` · نمونهٔ داده |
+| آماده‌سازی | `Remove Duplicates` → `Select Attributes` → `Split Data` 70/30 طبقه‌ای |
+| مدل‌سازی (hold-out) | `Decision Tree (pruned, max_depth 4)` · `Normalize`+`Logistic Regression` · `Normalize`+`k-NN` |
+| ارزیابی | `Apply Model` + `Performance` (Accuracy، Precision، Recall، Specificity، F1، AUC، TP/FP/TN/FN) |
+| نمودار | `Create Lift Chart` (مدل منتخب) |
+| اعتبارسنجی | **پنج شاخهٔ `X-Validation`** (۱۰ تایی، stratified، seed 42) برای درخت، لجستیک، k-NN، جنگل تصادفی و Naive Bayes — با `Normalize` داخل fold آموزش و `create_complete_model` |
+
+`rapidminer/steps/` فقط برای آموزش مرحله‌به‌مرحله است (۰۱ تا ۰۴) و برای اجرای پروژه لازم نیست.
 
 **مرحله‌ها:**
 1. RapidMiner Studio را باز کنید → `File → Open Process` → فایل `.rmp` را انتخاب کنید.
