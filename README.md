@@ -8,6 +8,33 @@
 > همهٔ اعداد این مخزن از اجرای واقعی فایل‌های همین مخزن روی دادهٔ اصلی به دست آمده‌اند؛ هیچ عدد یا نموداری
 > ساختگی نیست. فایل‌های `.rmp` با `Process finished successfully` اجرا شده‌اند.
 
+<details open>
+<summary><b>English overview</b></summary>
+
+**What it is.** A complete CRISP-DM project that predicts which gym members will cancel their membership. It runs as a binary classification problem on the public Kaggle *Gym Customers Churn* dataset: 4,000 members, 13 features and a 26.5% churn rate.
+
+**What was done**
+
+- **Data understanding:** distributions, outliers and correlations. Two redundant feature pairs were found (r = 0.97 and r = 0.95).
+- **Preparation and modelling:** five models were built in RapidMiner 9.10 and cross-checked in Python (scikit-learn): logistic regression, random forest, naive Bayes, k-NN and a pruned decision tree.
+- **Evaluation:** on a 30% hold-out of 1,200 rows with a fixed seed of 42, the metrics were accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC, the confusion matrix and the Brier score. 10-fold cross-validation and a pruning study were used to control overfitting.
+
+**Result.** Logistic regression performed best: 90.1% accuracy, ROC-AUC 0.96 and PR-AUC 0.913 on the hold-out set, and 90.9% ± 1.4 under 10-fold cross-validation. The no-churn baseline reaches 73.5%.
+
+**Reproduce**
+
+```bash
+pip install -r requirements.txt
+python src/analysis.py            # all metrics -> reports/results.json
+python src/make_extra_figures.py  # figures -> figures/
+```
+
+The RapidMiner processes are in [`rapidminer/`](rapidminer/), and the full reports (in Persian) are in [`reports/`](reports/).
+
+**Licences:** code is MIT; the dataset is CC BY-NC-SA 4.0 (see [`data/LICENSE-DATA.md`](data/LICENSE-DATA.md)).
+
+</details>
+
 ---
 
 ## فهرست
